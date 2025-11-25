@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Juvenile Justice Exam</title>
+<style>
+    body { font-family: Arial, sans-serif; padding: 20px; background: #111; color: white; }
+    .card { max-width: 700px; margin: auto; padding: 20px; background: #1b1b1b; border-radius: 10px; }
+    button { padding: 12px 18px; border: none; background: #4CAF50; color: white; border-radius: 8px;
+        font-size: 16px; cursor: pointer; margin-top: 10px; }
+    button:hover { background: #45a049; }
+    .option { margin-bottom: 10px; }
+    .hidden { display: none; }
+</style>
+</head>
+
+<body>
+<div class="card">
+<h2>Juvenile Justice Exam</h2>
+
+<div id="quiz"></div>
+<button id="nextBtn" onclick="nextQuestion()">Next</button>
+<div id="result" class="hidden"></div>
+</div>
+
+<script>
+const questions = [
+    {
+        q: "In what year was the first juvenile court established?",
+        a: ["1905", "1899", "1942", "1877"],
+        correct: 1,
+        explain: "The first juvenile court was created in Chicago in 1899 under the Illinois Juvenile Court Act."
+    },
+    {
+        q: "What is the core philosophy of the juvenile justice system?",
+        a: [
+            "Punishment over rehabilitation",
+            "Rehabilitation and supervised care instead of punishment",
+            "Equal punishment as adults",
+            "Automatic transfer to adult prison"
+        ],
+        correct: 1,
+        explain: "Juvenile court philosophy sees wrongdoing by minors as a need for treatment, not punishment."
+    },
+    {
+        q: "Sight and Sound Separation requires:",
+        a: [
+            "Juveniles must be kept from seeing or hearing adult inmates",
+            "Juveniles must be kept in the same area as adults",
+            "Only visual separation is required",
+            "Only audio separation is required"
+        ],
+        correct: 0,
+        explain: "Sight & Sound Separation protects juveniles from adults in detention facilities."
+    },
+    {
+        q: "What are the two categories under PA Rules of Juvenile Court Procedure?",
+        a: ["Criminal & Civil", "Dependency & Custody", "Delinquency & Dependency", "Detention & Release"],
+        correct: 2,
+        explain: "Pennsylvania separates cases into Delinquency and Dependency."
+    },
+    {
+        q: "A juvenile is a person who:",
+        a: [
+            "Is under 10 years old",
+            "Is 10–18, and can be up to 21 while case continues",
+            "Is any person under 21",
+            "Is any minor under 18"
+        ],
+        correct: 1,
+        explain: "A juvenile is 10 to under 18, and may remain under jurisdiction until age 21."
+    },
+    {
+        q: "A child is defined as:",
+        a: [
+            "Anyone under 16",
+            "Anyone under 18, or under 21 if case began before age 18",
+            "Anyone under 10",
+            "Only juveniles committing felonies"
+        ],
+        correct: 1,
+        explain: "Child status continues until 21 if the act or dependency adjudication happened before 18."
+    },
+    {
+        q: "A delinquent act is:",
+        a: [
+            "A crime only children can commit",
+            "Any violation of school rules",
+            "A crime that would also be a crime for an adult",
+            "Not considered a crime"
+        ],
+        correct: 2,
+        explain: "Delinquent acts are crimes committed by juveniles that would be crimes for adults."
+    },
+    {
+        q: "What age triggers 'dependency' instead of delinquency?",
+        a: ["Under 10", "Under 12", "Under 14", "Under 15"],
+        correct: 0,
+        explain: "Children under 10 cannot commit delinquent acts; they fall under dependency."
+    },
+    {
+        q: "A petition is:",
+        a: [
+            "A verbal accusation",
+            "A formal document alleging a juvenile delinquent",
+            "A request from a parent",
+            "A warning issued to a minor"
+        ],
+        correct: 1,
+        explain: "A petition is filed by the Commonwealth or probation alleging delinquency."
+    },
+    {
+        q: "A written allegation is filed by:",
+        a: ["Parents", "The judge", "Law enforcement", "Social workers"],
+        correct: 2,
+        explain: "Police complete written allegations alleging delinquent acts."
+    },
+    {
+        q: "A consent decree allows the court to:",
+        a: [
+            "Close the case permanently",
+            "Pause proceedings and supervise the child at home",
+            "Transfer the case to adult court",
+            "Remove parents from the hearing"
+        ],
+        correct: 1,
+        explain: "A consent decree pauses the case and keeps the child under supervision at home."
+    },
+    {
+        q: "How long does a consent decree last unless ended early?",
+        a: ["3 months", "1 year", "6 months", "90 days"],
+        correct: 2,
+        explain: "Consent decrees last 6 months unless discharged sooner."
+    },
+    {
+        q: "Who may hear a case unless a party objects?",
+        a: ["Governor", "Master", "Mayor", "Sheriff"],
+        correct: 1,
+        explain: "A master (hearing officer) may hear the case unless someone objects → then a judge must hear it."
+    },
+    {
+        q: "Fingerprinting juveniles is allowed for:",
+        a: ["Any offense", "Felonies and misdemeanors only", "Summary offenses only", "School violations"],
+        correct: 1,
+        explain: "Under §6308, LEOs can fingerprint for misdemeanor or felony crimes."
+    },
+    {
+        q: "A juvenile held in police lockup may not be held longer than:",
+        a: ["3 hours", "24 hours", "8 hours", "6 hours"],
+        correct: 3,
+        explain: "The 6-hour rule applies. ChildLine must be notified if longer."
+    },
+    {
+        q: "Children in delinquency proceedings are presumed:",
+        a: [
+            "Guilty",
+            "Financially independent",
+            "Indigent (qualify for counsel)",
+            "Not entitled to representation"
+        ],
+        correct: 2,
+        explain: "Children are presumed indigent and must be assigned counsel."
+    },
+    {
+        q: "A juvenile may waive counsel only if:",
+        a: [
+            "Parent approves",
+            "They are at least 14, waiver is voluntary, and on the record",
+            "The judge suggests it",
+            "They sign a written apology"
+        ],
+        correct: 1,
+        explain: "Waiver must meet all three requirements: age 14+, voluntary, on the record."
+    }
+];
+
+let current = 0;
+let score = 0;
+let answers = [];
+
+function loadQuestion() {
+    if (current >= questions.length) return showResults();
+
+    const q = questions[current];
+    let html = `<h3>Question ${current + 1} of ${questions.length}</h3>`;
+    html += `<p>${q.q}</p>`;
+
+    q.a.forEach((opt, i) => {
+        html += `
+        <div class="option">
+            <input type="radio" name="answer" value="${i}">
+            <label>${opt}</label>
+        </div>`;
+    });
+
+    document.getElementById("quiz").innerHTML = html;
+}
+
+function nextQuestion() {
+    const selected = document.querySelector("input[name='answer']:checked");
+    if (!selected) return alert("Please choose an answer!");
+
+    const userAnswer = parseInt(selected.value);
+    answers.push(userAnswer);
+
+    if (userAnswer === questions[current].correct) score++;
+
+    current++;
+    loadQuestion();
+}
+
+function showResults() {
+    document.getElementById("quiz").classList.add("hidden");
+    document.getElementById("nextBtn").classList.add("hidden");
+
+    let resultHTML = `<h2>Your Score: ${score} / ${questions.length}</h2><hr>`;
+
+    questions.forEach((q, i) => {
+        resultHTML += `
+        <p><strong>Q${i + 1}: ${q.q}</strong><br>
+        Your answer: ${q.a[answers[i]] || "None"}<br>
+        Correct answer: ${q.a[q.correct]}<br>
+        <em>${q.explain}</em></p><hr>`;
+    });
+
+    document.getElementById("result").innerHTML = resultHTML;
+    document.getElementById("result").classList.remove("hidden");
+}
+
+loadQuestion();
+</script>
+</body>
+</html>
+
